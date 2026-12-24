@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Priyanka's Prep Hub — DSA (C++) &amp; Full-Stack SDE</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>Priyanka's Prep Hub</h1>
+        <p class="subtitle">Ordered by dependency: Concepts first -&gt; Lectures -&gt; Code</p>
+      </div>
+      <div class="progress-box">
+        <div class="progress-meta">
+          <span id="progress-label">0 / 0 completed</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="dsa">DSA + CP (C++)</button>
+      <button class="tab" data-tab="fullstack">Full-Stack SDE</button>
+      <button class="tab" data-tab="interview">Interview Q&amp;A + Deadlines</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <input id="search-input" type="search" placeholder="Search topic, lecture, LeetCode #, or keyword..." />
+      <button id="reset-btn" class="btn-ghost" title="Clear all checkboxes">Reset Progress</button>
+    </div>
+
+    <section id="tab-dsa" class="tab-panel active"></section>
+    <section id="tab-fullstack" class="tab-panel"></section>
+    <section id="tab-interview" class="tab-panel"></section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
