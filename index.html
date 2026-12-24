@@ -26,19 +26,33 @@
     <nav class="tabs" role="tablist">
       <button class="tab active" data-tab="dsa">DSA + CP (C++)</button>
       <button class="tab" data-tab="fullstack">Full-Stack SDE</button>
-      <button class="tab" data-tab="interview">Interview Q&amp;A + Deadlines</button>
+      <button class="tab" data-tab="interview">Interview Q&amp;A</button>
     </nav>
   </header>
 
   <main class="container">
     <div class="toolbar">
       <input id="search-input" type="search" placeholder="Search topic, lecture, LeetCode #, or keyword..." />
+      <button id="vault-btn" class="btn-ghost" title="Private To-Do">🔒</button>
       <button id="reset-btn" class="btn-ghost" title="Clear all checkboxes">Reset Progress</button>
+    </div>
+
+    <div id="pin-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h3>Enter PIN</h3>
+        <input id="pin-input" type="password" inputmode="numeric" placeholder="PIN" maxlength="12" />
+        <p id="pin-error" class="pin-error"></p>
+        <div class="modal-actions">
+          <button id="pin-cancel" class="btn-ghost" type="button">Cancel</button>
+          <button id="pin-unlock" class="btn-primary" type="button">Unlock</button>
+        </div>
+      </div>
     </div>
 
     <section id="tab-dsa" class="tab-panel active"></section>
     <section id="tab-fullstack" class="tab-panel"></section>
     <section id="tab-interview" class="tab-panel"></section>
+    <section id="tab-private" class="tab-panel"></section>
   </main>
 
   <script src="app.js"></script>

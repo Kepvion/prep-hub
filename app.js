@@ -334,19 +334,15 @@ app.post("/api/notes", requireAuth, (req, res) => {
   }
 ];
 
+const ENCRYPTED_PERSONAL_TODO = {
+  salt: "Sk2ZoVANQ0Jf0l0FkC13UQ==",
+  iv: "8dvGBZN2ai9UMljF",
+  ct: "Pta3F6euOBaFUumbXXeLYliX0UegOWui6kogApsREaLdtbpBvtOhxcm6tumIMS3ZSVSsKk34SgySW+j6TQvyr57ebsxlZUnNIp/mNxj0+Tb9F6Wil+r8xpZnI46ftUgzOYPA4iwBDe9pBBHIuC3wwxab7ZLO15JAHSnJzpsXterTwuYvnLEfqhQN5hGwB3fH/lZzlsz/lN/k34Lh44aEUvQGZj9T2y9+8r3EeBrXxfHEPbi/qpsIKRRVeMfDsda1FxdeSLve49obmiUN8xiBaSpg2hhgKiMiqP5finnb17wiChSOz4YUbGWH3BP7EutVT6sJSdykXcVvO76xe/PHf7kFOeRnwjcn0oSx0Cdo3MsFqv0Pq7/PgT+4eYbGg5Fv0PVplILj9ofQ2PjMEp3lcVTF/2wNC23FFqWeqjqzxarvSW2APn+TY49su2AOf1qCf5cdaml2EyJvPWje91qEyvgo7oiPb+IIin0DJQQrbP6bkpXBiUwnZmB/wj5S/Lq+PdBDzqyDHHGrOGyyWlqJ7NlPLyJMy76fVJTntqeBsbO+cP76NA2W8NddmFj1RvLpFIysC8I+L5d+fkBH0RE9JFnvEALnaVZBpoMhdOaWkcOuwHy4ThiiA2iXjhTZO+tx3RFPqUK4skU9hBO/vMFY+eU1Mt1pb9DyQET8p5kBhEIXjnXVA6VJaiYDZmJ+tH3neckwsNbFsxeYhN0fASFrIvY4kGTFlx0QoouP+VIHElGqkWMgo8vvwoKWa76r+9kLFFxsdyb0uTor/XiqNtfwMQbG1BZ7NbokXYLEWVCZ+KwmZ/LZJKMsgtaoGF4BRr75g1qUNJ7JKyrqZhhz2UEAczMcykejIUYdKtT7t2lsE0W9/askslzQGj0GCV1I5mttuOE2QCBP2mlHN+SVV/I2Z19+qqrXRH1ypnpPxiFH89Xni7cUf4XQrV1Y1vfH+8kI53DcLaWc3s0mP8UUpHIUbIvluF5HLw2/nGDdN9Olbpe+vUq2wllG38OWVO3H4GrKgrAlP6gDd6YbXV04bk9x0JqyyaMO3X3Br7vFnRfVCTBfOQf7TFk1ELUR6CYJmZDiNd4i43dJQNdeki9bOqXL1xYJlYKzXmA6/2ues+KVKVTfPOJz90lYhdcUV+9s3C9wUUv9zsgbmbd2alQQxkD2660292dQKli9WGwTTQuTmmWIg/2ozWmObQBYPTI4VVRIWPzLeetfWSYYDbME7FQeGaBL1eLx3qrKBmwOfo4="
+};
+
+let unlockedPrivatePhases = null;
+
 const INTERVIEW_AND_DEADLINES = [
-  {
-    id: "deadlines",
-    title: "Active Deadlines & Applications",
-    badge: "Don't Miss",
-    items: [
-      { id: "dl-1", title: "Aspire ISF 2027 (IIT Delhi) — Deadline: Dec 26, 2026", note: "2 days left (paid travel)" },
-      { id: "dl-2", title: "Sitaram Jindal Foundation Scholarship (if family income <= 4L)", url: "https://app.sitaramjindalfoundation.org/", note: "Complete portal application" },
-      { id: "dl-3", title: "Laptop Funding Emails (FFE, Aalayan, Om Charitable Trust) + Jharkhand e-Kalyan OBC", note: "Check state portal" },
-      { id: "dl-4", title: "LFX / OpenSSF Mentorship — Watch Email & Slack (Dec 26 – Jan 7)", note: "Selection notifications around Jan 8, 2027" },
-      { id: "dl-5", title: "CERN Summer Student Programme 2027 — Deadline: Jan 21, 2027", url: "https://jobs.smartrecruiters.com/oneclick-ui/company/CERN/publication/17fedbe8-c355-4ece-a8a1-866352de5a40?dcr_ci=CERN", note: "CV, transcripts, enrolment cert, 1 academic reference" }
-    ]
-  },
   {
     id: "qa-top8",
     title: "Top 8 Backend Interview Questions (Click to Check Off Practice)",
@@ -493,8 +489,77 @@ function renderAll(query = "") {
   renderPhases("tab-dsa", DSA_PHASES, query);
   renderPhases("tab-fullstack", FULLSTACK_PHASES, query);
   renderPhases("tab-interview", INTERVIEW_AND_DEADLINES, query);
+  if (unlockedPrivatePhases) {
+    renderPhases("tab-private", unlockedPrivatePhases, query);
+  } else {
+    document.getElementById("tab-private").innerHTML = "";
+  }
   updateProgress();
 }
+
+function b64ToBytes(b64) {
+  return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+}
+
+async function decryptPersonalTodo(pin) {
+  const enc = new TextEncoder();
+  const baseKey = await crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveKey"]);
+  const aesKey = await crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: b64ToBytes(ENCRYPTED_PERSONAL_TODO.salt), iterations: 100000, hash: "SHA-256" },
+    baseKey,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["decrypt"]
+  );
+  const plainBuf = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: b64ToBytes(ENCRYPTED_PERSONAL_TODO.iv) },
+    aesKey,
+    b64ToBytes(ENCRYPTED_PERSONAL_TODO.ct)
+  );
+  return JSON.parse(new TextDecoder().decode(plainBuf));
+}
+
+const pinModal = document.getElementById("pin-modal");
+const pinInput = document.getElementById("pin-input");
+const pinError = document.getElementById("pin-error");
+const vaultBtn = document.getElementById("vault-btn");
+
+vaultBtn.addEventListener("click", () => {
+  if (unlockedPrivatePhases) {
+    unlockedPrivatePhases = null;
+    vaultBtn.textContent = "🔒";
+    document.querySelector('.tab[data-tab="dsa"]').click();
+    renderAll(document.getElementById("search-input").value);
+    return;
+  }
+  pinInput.value = "";
+  pinError.textContent = "";
+  pinModal.classList.remove("hidden");
+  pinInput.focus();
+});
+
+document.getElementById("pin-cancel").addEventListener("click", () => {
+  pinModal.classList.add("hidden");
+});
+
+async function tryUnlock() {
+  try {
+    unlockedPrivatePhases = await decryptPersonalTodo(pinInput.value.trim());
+    pinModal.classList.add("hidden");
+    vaultBtn.textContent = "🔓 Lock";
+    document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+    document.getElementById("tab-private").classList.add("active");
+    renderAll(document.getElementById("search-input").value);
+  } catch {
+    pinError.textContent = "Incorrect PIN";
+  }
+}
+
+document.getElementById("pin-unlock").addEventListener("click", tryUnlock);
+pinInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") tryUnlock();
+});
 
 document.querySelectorAll(".tab").forEach((btn) => {
   btn.addEventListener("click", () => {
