@@ -13,14 +13,101 @@ const DSA_PHASES = [
         <li><b>STL:</b> <code>vector</code>, <code>unordered_map</code>, <code>map</code>, <code>set</code>, <code>stack</code>, <code>queue</code>, <code>deque</code>, <code>priority_queue</code>.</li>
       </ul>`,
     items: [
-      { id: "p0-1", title: "Time & Space Complexity + Constraints Rule", note: "Understand O(1), O(log N), O(N), O(N log N) vs N limits" },
-      { id: "p0-2", title: "C++ STL: vector, sort, lower_bound, upper_bound, pair", note: "Practice auto [a, b] structured bindings" },
-      { id: "p0-3", title: "C++ STL: unordered_map vs map, unordered_set vs set", note: "O(1) avg vs O(log N) sorted" },
-      { id: "p0-4", title: "C++ STL: stack, queue, deque, priority_queue (min & max heap)", note: "Min-heap: priority_queue<int, vector<int>, greater<int>>" },
-      { id: "p0-5", title: "Prefix Sum & Hashing Pattern", note: "Subarray Sum = K using prefix map" },
-      { id: "p0-6", title: "Recursion & Backtracking Pattern", note: "Base case + choice + undo (pop_back) for Subsets/Permutations" },
-      { id: "p0-7", title: "Linked List, Stack & Queue Basics", note: "Slow/fast pointer, reverse LL, Monotonic Stack (Next Greater Element)" },
-      { id: "p0-8", title: "Bit Manipulation & Math (for Codeforces)", note: "XOR (^), &, |, bit shifts, gcd, Sieve of Eratosthenes" }
+      {
+        id: "p0-1",
+        title: "Time & Space Complexity + Constraints Rule",
+        note: "Understand O(1), O(log N), O(N), O(N log N) vs N limits",
+        learnHtml: `<p><b>Hinglish:</b> C++ 1 second mein ~10<sup>8</sup> operations karta hai. Question ke constraint <code>N</code> ko dekh ke pehle hi pata chal jaata hai kaunsa algorithm lagega:</p>
+        <ul>
+          <li><code>N &le; 20</code> &rarr; Recursion / Backtracking / Bitmask (<code>2^N</code>)</li>
+          <li><code>N &le; 1000</code> &rarr; <code>O(N^2)</code> nested loops / 2D DP</li>
+          <li><code>N &le; 10^5</code> &rarr; <code>O(N log N)</code> (Sorting, Binary Search, Heap, Tree/Graph) ya <code>O(N)</code></li>
+          <li><code>N &le; 10^9</code> &rarr; <code>O(log N)</code> ya <code>O(1)</code> Math</li>
+        </ul>`
+      },
+      {
+        id: "p0-2",
+        title: "C++ STL: vector, sort, lower_bound, upper_bound, pair",
+        note: "Dynamic arrays, custom sorting & binary search helpers",
+        learnHtml: `<p><b>Kya seekhna hai:</b> Dynamic array (<code>vector</code>), ascending/descending sort, aur sorted array mein binary search bina loop likhe.</p>
+        <pre>vector&lt;int&gt; a = {5, 1, 4, 4, 9};
+sort(a.begin(), a.end()); // {1, 4, 4, 5, 9}
+int idx1 = lower_bound(a.begin(), a.end(), 4) - a.begin(); // first &gt;= 4 (idx 1)
+int idx2 = upper_bound(a.begin(), a.end(), 4) - a.begin(); // first &gt; 4  (idx 3)
+pair&lt;int, int&gt; p = {10, 20};
+auto [x, y] = p; // structured binding</pre>`
+      },
+      {
+        id: "p0-3",
+        title: "C++ STL: unordered_map vs map, unordered_set vs set",
+        note: "O(1) avg frequency map vs O(log N) sorted keys",
+        learnHtml: `<p><b>Hinglish:</b> Frequency count ya Two Sum ke liye <code>unordered_map</code> (fast O(1)). Jab keys sorted chahiye ya <code>lower_bound</code> lagana ho toh <code>map</code>/<code>set</code> (O(log N)).</p>
+        <pre>unordered_map&lt;int, int&gt; freq;
+for (int x : nums) freq[x]++;
+if (freq.count(target)) { /* key exists */ }
+
+set&lt;int&gt; s = {10, 20, 30};
+auto it = s.lower_bound(15); // points to 20</pre>`
+      },
+      {
+        id: "p0-4",
+        title: "C++ STL: stack, queue, deque, priority_queue (min & max heap)",
+        note: "LIFO, FIFO, both-ends deque, and heaps for Dijkstra/Top-K",
+        learnHtml: `<p><b>Hinglish:</b> <code>priority_queue</code> default mein <b>Max-Heap</b> hota hai (sabse bada top pe). Dijkstra aur Kth-Largest ke liye <b>Min-Heap</b> chahiye hota hai.</p>
+        <pre>priority_queue&lt;int&gt; maxH; // largest on top
+priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt; minH; // smallest on top
+deque&lt;int&gt; dq; // push_front, push_back, pop_front, pop_back (Sliding Window Max &amp; 0-1 BFS)</pre>`
+      },
+      {
+        id: "p0-5",
+        title: "Prefix Sum & Hashing Pattern",
+        note: "Subarray Sum = K using prefix map (O(N))",
+        learnHtml: `<p><b>Hinglish:</b> Range <code>[l..r]</code> ka sum O(1) mein nikalne ke liye <code>pref[r] - pref[l-1]</code>. Agar negative numbers bhi hain toh Sliding Window fail hota hai — tab <b>Prefix Sum + Map</b> chalta hai!</p>
+        <pre>unordered_map&lt;int, int&gt; mp;
+mp[0] = 1; // empty prefix
+int sum = 0, ans = 0;
+for (int x : nums) {
+  sum += x;
+  if (mp.count(sum - k)) ans += mp[sum - k];
+  mp[sum]++;
+}</pre>`
+      },
+      {
+        id: "p0-6",
+        title: "Recursion & Backtracking Pattern",
+        note: "Base case + pick/not-pick + undo choice (pop_back)",
+        learnHtml: `<p><b>Hinglish:</b> Har element ke paas 2 choice: <b>lo (pick)</b> ya <b>mat lo (skip)</b>. Call ke baad state wapas purani jaisi karna (<code>pop_back()</code>) hi Backtracking hai. DP se pehle yeh aana zaroori hai!</p>
+        <pre>void subsets(int i, vector&lt;int&gt;&amp; a, vector&lt;int&gt;&amp; cur) {
+  if (i == a.size()) { /* save cur */ return; }
+  cur.push_back(a[i]);      // pick
+  subsets(i + 1, a, cur);
+  cur.pop_back();           // undo (backtrack)
+  subsets(i + 1, a, cur);   // skip
+}</pre>`
+      },
+      {
+        id: "p0-7",
+        title: "Linked List, Stack & Queue Basics",
+        note: "Slow/fast pointer, reverse LL, Next Greater Element (Monotonic Stack)",
+        learnHtml: `<p><b>3 Must-Know Patterns:</b> (1) Slow/Fast pointer for middle &amp; cycle detection, (2) 3-pointer Linked List reverse (<code>prev, curr, nxt</code>), (3) Monotonic Stack for Next Greater Element.</p>
+        <pre>// Next Greater Element to Right (O(N))
+stack&lt;int&gt; st;
+vector&lt;int&gt; nge(n, -1);
+for (int i = n - 1; i &gt;= 0; i--) {
+  while (!st.empty() &amp;&amp; st.top() &lt;= a[i]) st.pop();
+  if (!st.empty()) nge[i] = st.top();
+  st.push(a[i]);
+}</pre>`
+      },
+      {
+        id: "p0-8",
+        title: "Bit Manipulation & Math (for Codeforces)",
+        note: "XOR (^), bit shifts, gcd, & Sieve of Eratosthenes",
+        learnHtml: `<p><b>Hinglish:</b> <code>a ^ a = 0</code> aur <code>a ^ 0 = a</code> (duplicate hatane ka best trick). Bit check: <code>(x &gt;&gt; i) &amp; 1</code>. Fast prime table: Sieve <code>O(N log log N)</code>.</p>
+        <pre>int g = std::gcd(a, b);
+long long l = 1LL * a / g * b; // LCM without overflow
+// Check ith bit set: if ((n &gt;&gt; i) &amp; 1)</pre>`
+      }
     ]
   },
   {
@@ -383,6 +470,13 @@ function renderPhases(containerId, phases, query = "") {
         note.className = "item-note";
         note.textContent = item.note;
         body.appendChild(note);
+      }
+
+      if (item.learnHtml) {
+        const det = document.createElement("details");
+        det.className = "item-learn";
+        det.innerHTML = `<summary>Learn Concept &amp; C++ Code</summary>${item.learnHtml}`;
+        body.appendChild(det);
       }
 
       li.appendChild(cb);

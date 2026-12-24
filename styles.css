@@ -243,3 +243,25 @@ details.concept-box pre {
   margin-left: 6px;
 }
 .item-link:hover { text-decoration: underline; }
+details.item-learn {
+  margin-top: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+}
+details.item-learn summary {
+  cursor: pointer;
+  color: var(--accent-2);
+  font-weight: 600;
+}
+details.item-learn pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  overflow-x: auto;
+  font-size: 0.78rem;
+  margin: 6px 0 0;
+}
