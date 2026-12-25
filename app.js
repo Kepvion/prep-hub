@@ -384,6 +384,27 @@ function saveState(state) {
 }
 
 let checkedState = loadState();
+const THEME_KEY = "priyanka_prep_theme_v1";
+const PINNED_KEY = "priyanka_prep_pinned_v1";
+let hideDone = false;
+
+function loadPinned() {
+  try {
+    return JSON.parse(localStorage.getItem(PINNED_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+let pinnedIds = loadPinned();
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
+}
 
 function updateProgress() {
   const allItems = [...DSA_PHASES, ...FULLSTACK_PHASES, ...INTERVIEW_AND_DEADLINES]
@@ -394,6 +415,63 @@ function updateProgress() {
   document.getElementById("progress-label").textContent = `${doneCount} / ${total} completed`;
   document.getElementById("progress-pct").textContent = `${pct}%`;
   document.getElementById("progress-fill").style.width = `${pct}%`;
+
+  const xp = doneCount * 10;
+  const lvl = Math.floor(xp / 100) + 1;
+  document.getElementById("xp-badge").textContent = `${xp} XP · Lv ${lvl}`;
+}
+
+function renderPinnedFocus() {
+  const box = document.getElementById("pinned-focus");
+  const pool = [...DSA_PHASES, ...FULLSTACK_PHASES, ...INTERVIEW_AND_DEADLINES];
+  if (unlockedPrivatePhases) pool.push(...unlockedPrivatePhases);
+  if (unlockedBuilderData) {
+    Object.values(unlockedBuilderData).forEach((arr) => pool.push(...arr));
+  }
+  const allById = new Map(pool.flatMap((p) => p.items).map((i) => [i.id, i]));
+  const items = pinnedIds.map((id) => allById.get(id)).filter(Boolean);
+  if (items.length === 0) {
+    box.classList.add("hidden");
+    box.innerHTML = "";
+    return;
+  }
+  box.classList.remove("hidden");
+  box.innerHTML = `<div class="pinned-head"><h3>🎯 Right Now Focus (${items.length}/3)</h3><button id="clear-pins" class="btn-mini" type="button">Clear</button></div>`;
+  const ul = document.createElement("ul");
+  ul.className = "item-list";
+  items.forEach((item) => {
+    const li = document.createElement("li");
+    li.className = `item${checkedState[item.id] ? " done" : ""}`;
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = Boolean(checkedState[item.id]);
+    cb.addEventListener("change", () => {
+      checkedState[item.id] = cb.checked;
+      saveState(checkedState);
+      if (cb.checked) showToast("+10 XP! Nice focus 🔥");
+      renderAll(document.getElementById("search-input").value);
+    });
+    const body = document.createElement("div");
+    body.className = "item-body";
+    body.innerHTML = `<div class="item-title">${item.title}</div>`;
+    const unpin = document.createElement("button");
+    unpin.className = "pin-btn pinned";
+    unpin.type = "button";
+    unpin.textContent = "✕";
+    unpin.addEventListener("click", () => {
+      pinnedIds = pinnedIds.filter((x) => x !== item.id);
+      localStorage.setItem(PINNED_KEY, JSON.stringify(pinnedIds));
+      renderAll(document.getElementById("search-input").value);
+    });
+    li.append(cb, body, unpin);
+    ul.appendChild(li);
+  });
+  box.appendChild(ul);
+  document.getElementById("clear-pins").addEventListener("click", () => {
+    pinnedIds = [];
+    localStorage.setItem(PINNED_KEY, "[]");
+    renderAll(document.getElementById("search-input").value);
+  });
 }
 
 function renderPhases(containerId, phases, query = "") {
@@ -403,6 +481,7 @@ function renderPhases(containerId, phases, query = "") {
 
   phases.forEach((phase) => {
     const matchingItems = phase.items.filter((item) => {
+      if (hideDone && checkedState[item.id]) return false;
       if (!q) return true;
       return (
         item.title.toLowerCase().includes(q) ||
@@ -416,12 +495,14 @@ function renderPhases(containerId, phases, query = "") {
     card.className = "phase-card";
 
     const doneInPhase = phase.items.filter((i) => checkedState[i.id]).length;
+    const phasePct = phase.items.length ? Math.round((doneInPhase / phase.items.length) * 100) : 0;
 
     let html = `
       <div class="phase-head">
         <h2 class="phase-title">${phase.title}</h2>
         <span class="badge">${doneInPhase}/${phase.items.length} &middot; ${phase.badge}</span>
       </div>
+      <div class="phase-mini-bar"><div class="phase-mini-fill" style="width:${phasePct}%"></div></div>
     `;
     if (phase.prereq) html += `<p class="prereq">${phase.prereq}</p>`;
     if (phase.playlistUrl) {
@@ -445,6 +526,7 @@ function renderPhases(containerId, phases, query = "") {
       cb.addEventListener("change", () => {
         checkedState[item.id] = cb.checked;
         saveState(checkedState);
+        if (cb.checked) showToast("+10 XP! Keep going 🚀");
         renderAll(document.getElementById("search-input").value);
       });
 
@@ -479,8 +561,30 @@ function renderPhases(containerId, phases, query = "") {
         body.appendChild(det);
       }
 
+      const isPinned = pinnedIds.includes(item.id);
+      const pinBtn = document.createElement("button");
+      pinBtn.type = "button";
+      pinBtn.className = `pin-btn${isPinned ? " pinned" : ""}`;
+      pinBtn.title = isPinned ? "Unpin from Focus" : "Pin to Right Now Focus (max 3)";
+      pinBtn.textContent = "🎯";
+      pinBtn.addEventListener("click", () => {
+        if (pinnedIds.includes(item.id)) {
+          pinnedIds = pinnedIds.filter((x) => x !== item.id);
+        } else {
+          if (pinnedIds.length >= 3) {
+            showToast("Max 3 focus tasks! Unpin one first.");
+            return;
+          }
+          pinnedIds = [...pinnedIds, item.id];
+          showToast("Pinned to Right Now Focus 🎯");
+        }
+        localStorage.setItem(PINNED_KEY, JSON.stringify(pinnedIds));
+        renderAll(document.getElementById("search-input").value);
+      });
+
       li.appendChild(cb);
       li.appendChild(body);
+      li.appendChild(pinBtn);
       ul.appendChild(li);
     });
 
@@ -490,6 +594,7 @@ function renderPhases(containerId, phases, query = "") {
 }
 
 function renderAll(query = "") {
+  renderPinnedFocus();
   renderPhases("tab-dsa", DSA_PHASES, query);
   renderPhases("tab-fullstack", FULLSTACK_PHASES, query);
   renderPhases("tab-interview", INTERVIEW_AND_DEADLINES, query);
@@ -614,4 +719,102 @@ document.getElementById("reset-btn").addEventListener("click", () => {
   renderAll(document.getElementById("search-input").value);
 });
 
+// Theme switcher
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem(THEME_KEY, theme);
+  document.querySelectorAll(".theme-dot").forEach((b) => {
+    b.classList.toggle("active", b.dataset.theme === theme);
+  });
+}
+applyTheme(localStorage.getItem(THEME_KEY) || "focus-dark");
+document.querySelectorAll(".theme-dot").forEach((b) => {
+  b.addEventListener("click", () => applyTheme(b.dataset.theme));
+});
+
+// Hide Done toggle
+const hideDoneBtn = document.getElementById("hide-done-btn");
+hideDoneBtn.addEventListener("click", () => {
+  hideDone = !hideDone;
+  hideDoneBtn.classList.toggle("active-toggle", hideDone);
+  hideDoneBtn.textContent = hideDone ? "Show All" : "Hide Done";
+  renderAll(document.getElementById("search-input").value);
+});
+
+// Pomodoro Focus Timer
+const PRESETS = [
+  { label: "25m", mode: "FOCUS", secs: 25 * 60 },
+  { label: "50m", mode: "DEEP", secs: 50 * 60 },
+  { label: "5m", mode: "BREAK", secs: 5 * 60 },
+];
+let presetIdx = 0;
+let remainingSecs = PRESETS[0].secs;
+let timerInterval = null;
+
+function playChime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(660, ctx.currentTime);
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.6);
+  } catch {}
+}
+
+function updateTimerUI() {
+  const m = String(Math.floor(remainingSecs / 60)).padStart(2, "0");
+  const s = String(remainingSecs % 60).padStart(2, "0");
+  document.getElementById("timer-display").textContent = `${m}:${s}`;
+  document.getElementById("timer-mode").textContent = PRESETS[presetIdx].mode;
+  document.getElementById("timer-preset").textContent = PRESETS[presetIdx].label;
+  document.getElementById("timer-toggle").textContent = timerInterval ? "Pause" : "Start";
+}
+
+document.getElementById("timer-toggle").addEventListener("click", () => {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  } else {
+    timerInterval = setInterval(() => {
+      if (remainingSecs > 0) {
+        remainingSecs -= 1;
+        updateTimerUI();
+      } else {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        playChime();
+        showToast(`${PRESETS[presetIdx].mode} session complete! 🎉`);
+        updateTimerUI();
+      }
+    }, 1000);
+  }
+  updateTimerUI();
+});
+
+document.getElementById("timer-preset").addEventListener("click", () => {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+  presetIdx = (presetIdx + 1) % PRESETS.length;
+  remainingSecs = PRESETS[presetIdx].secs;
+  updateTimerUI();
+});
+
+document.getElementById("timer-reset").addEventListener("click", () => {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+  remainingSecs = PRESETS[presetIdx].secs;
+  updateTimerUI();
+});
+
+updateTimerUI();
 renderAll();

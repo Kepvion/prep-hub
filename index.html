@@ -1,45 +1,75 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="focus-dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Priyanka's Prep Hub — DSA (C++) &amp; Full-Stack SDE</title>
+  <title>Priyanka's Prep Hub — Deep Focus Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
   <header class="topbar">
     <div class="topbar-inner">
-      <div>
-        <h1>Priyanka's Prep Hub</h1>
-        <p class="subtitle">Ordered by dependency: Concepts first -&gt; Lectures -&gt; Code</p>
-      </div>
-      <div class="progress-box">
-        <div class="progress-meta">
-          <span id="progress-label">0 / 0 completed</span>
-          <span id="progress-pct">0%</span>
+      <div class="brand">
+        <div class="brand-row">
+          <h1>Priyanka's Prep Hub</h1>
+          <span id="xp-badge" class="xp-pill">0 XP &middot; Lv 1</span>
         </div>
-        <div class="progress-track">
-          <div id="progress-fill" class="progress-fill"></div>
+        <p class="subtitle">Concepts first &rarr; Lectures &rarr; Code &middot; Deep Focus Mode</p>
+      </div>
+
+      <div class="focus-bar">
+        <div class="timer-widget" title="Pomodoro Focus Timer">
+          <span id="timer-mode" class="timer-mode">FOCUS</span>
+          <span id="timer-display" class="timer-display">25:00</span>
+          <button id="timer-toggle" class="btn-mini btn-accent" type="button">Start</button>
+          <button id="timer-preset" class="btn-mini" type="button" title="Switch 25m / 50m / 5m">25m</button>
+          <button id="timer-reset" class="btn-mini" type="button" title="Reset timer">&#8634;</button>
+        </div>
+
+        <div class="progress-box">
+          <div class="progress-meta">
+            <span id="progress-label">0 / 0 completed</span>
+            <span id="progress-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
         </div>
       </div>
     </div>
-    <nav class="tabs" role="tablist">
-      <button class="tab active" data-tab="dsa">DSA + CP (C++)</button>
-      <button class="tab" data-tab="fullstack">Full-Stack SDE</button>
-      <button class="tab" data-tab="interview">Interview Q&amp;A</button>
-    </nav>
+
+    <div class="nav-row">
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="dsa">DSA + CP (C++)</button>
+        <button class="tab" data-tab="fullstack">Full-Stack SDE</button>
+        <button class="tab" data-tab="interview">Interview Q&amp;A</button>
+      </nav>
+      <div class="theme-switcher" title="Switch Study Theme">
+        <button class="theme-dot active" data-theme="focus-dark" title="Focus Dark">Dark</button>
+        <button class="theme-dot" data-theme="daylight" title="Warm Paper">Paper</button>
+        <button class="theme-dot" data-theme="forest" title="Forest Zen">Zen</button>
+      </div>
+    </div>
   </header>
 
   <main class="container">
+    <section id="pinned-focus" class="pinned-card hidden"></section>
+
     <div class="toolbar">
       <input id="search-input" type="search" placeholder="Search topic, lecture, LeetCode #, or keyword..." />
-      <button id="vault-btn" class="btn-ghost" title="Private To-Do">🔒</button>
-      <button id="reset-btn" class="btn-ghost" title="Clear all checkboxes">Reset Progress</button>
+      <button id="hide-done-btn" class="btn-ghost" type="button" title="Hide completed items">Hide Done</button>
+      <button id="vault-btn" class="btn-ghost" type="button" title="Private Vault">&#128274;</button>
+      <button id="reset-btn" class="btn-ghost" type="button" title="Clear all checkboxes">Reset</button>
     </div>
 
     <div id="pin-modal" class="modal hidden" role="dialog" aria-modal="true">
       <div class="modal-card">
-        <h3>Enter PIN</h3>
+        <h3>Enter Vault PIN</h3>
         <input id="pin-input" type="password" inputmode="numeric" placeholder="PIN" maxlength="12" />
         <p id="pin-error" class="pin-error"></p>
         <div class="modal-actions">
@@ -55,6 +85,7 @@
     <section id="tab-private" class="tab-panel"></section>
   </main>
 
+  <div id="toast" class="toast hidden"></div>
   <script src="app.js"></script>
 </body>
 </html>
