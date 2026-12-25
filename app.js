@@ -334,6 +334,51 @@ app.post("/api/notes", requireAuth, (req, res) => {
   }
 ];
 
+const AI_ENGINEER_PHASES = [
+  {
+    id: "ai-fund",
+    title: "Part 1: AI Fundamentals Decoded in 5 Minutes (codestorywithMIK)",
+    badge: "13 Short Videos",
+    prereq: "Watch First: Short 5-15 min conceptual videos before writing any AI code.",
+    playlistUrl: "https://www.youtube.com/playlist?list=PLUqOqHuQynYk",
+    playlistLabel: "Open AI Fundamentals Playlist (13 videos)",
+    conceptHtml: `<p><b>Hinglish:</b> Interview mein sabse zyada yahi poochte hain — Tokens, Embeddings, Vector DB, RAG, Attention (Q/K/V), Temperature &amp; Hallucinations.</p>`,
+    items: [
+      { id: "ai-f1", title: "Lec 1-3: How LLMs Work, Tokens & Embeddings", note: "What tokens & cosine similarity mean" },
+      { id: "ai-f2", title: "Lec 4-5: Vector Databases & What is RAG?", note: "Giving LLMs your private docs/data" },
+      { id: "ai-f3", title: "Lec 6-9: Transformers, Q/K/V Self-Attention & Context Windows", note: "Why long contexts get slow" },
+      { id: "ai-f4", title: "Lec 10-13: Parameters, Fine-Tuning, Hallucinations & LangChain/LangGraph", note: "When to prompt vs RAG vs fine-tune" }
+    ]
+  },
+  {
+    id: "ai-proj1",
+    title: "Part 2: Python + Ollama Agent & Tool Calling (codestorywithMIK)",
+    badge: "Lec 1-12",
+    prereq: "Requires: Part 1 + Python basics. Runs 100% free locally using Ollama!",
+    playlistUrl: "https://www.youtube.com/playlist?list=PLGSKQmIKK2zQ",
+    playlistLabel: "Open Build Real AI Projects Playlist (22 videos)",
+    conceptHtml: `<p><b>Hinglish:</b> Local <b>Ollama</b> (<code>qwen3:4b</code>) pe OpenAI-style API se agent banana: conversation memory, system prompt, tool/function calling, multi-tool chaining, aur ChatGPT-style word-by-word streaming.</p>`,
+    items: [
+      { id: "ai-p1", title: "Lec 1-3: Roadmap, VS Code + Python + Ollama Setup & First Assistant", note: "Local LLM with OpenAI client style" },
+      { id: "ai-p2", title: "Lec 4-6: Chat Loop, Conversation Memory & System Prompt", note: "Context window management" },
+      { id: "ai-p3", title: "Lec 7-9: Tool Calling, Weather API Tool & Chained Multi-Tool Agents", note: "Core AI Engineer interview pattern" },
+      { id: "ai-p4", title: "Lec 10-12: Debug Logging, Word-by-Word Streaming & Ctrl+C Handling", note: "Real-time CLI/API UX" }
+    ]
+  },
+  {
+    id: "ai-proj2",
+    title: "Part 3: RAG from Scratch, ChromaDB, Persistent Memory & FastMCP",
+    badge: "Lec 13-22",
+    prereq: "Apply these inside DepPulse instead of just cloning ai-agent-ollama!",
+    conceptHtml: `<p><b>Hinglish:</b> Pehle pure Python mein embeddings + cosine similarity + chunking se RAG banao, phir <b>ChromaDB</b> use karo, aur end mein apna <b>FastMCP Server &amp; Client</b> banao.</p>`,
+    items: [
+      { id: "ai-p5", title: "Lec 13-16: RAG from Scratch (Embeddings, Cosine Similarity, Chunking, Tool)", note: "Build vector search without magic frameworks" },
+      { id: "ai-p6", title: "Lec 17-18: ChromaDB Vector Store & Persistent Save/Resume Chat Memory", note: "Production RAG basics" },
+      { id: "ai-p7", title: "Lec 19-22: What is MCP? Build FastMCP Server (with RAG) + MCP Client", note: "Model Context Protocol in Python" }
+    ]
+  }
+];
+
 const ENCRYPTED_PERSONAL_TODO = {
   salt: "Z0iFC/B83nyIbmY4JKcvoQ==",
   iv: "EXdegRf38vgoeBUs",
@@ -384,7 +429,7 @@ function saveState(state) {
 }
 
 let checkedState = loadState();
-const THEME_KEY = "priyanka_prep_theme_v1";
+const THEME_KEY = "priyanka_prep_theme_v2";
 const PINNED_KEY = "priyanka_prep_pinned_v1";
 let hideDone = false;
 
@@ -407,7 +452,7 @@ function showToast(msg) {
 }
 
 function updateProgress() {
-  const allItems = [...DSA_PHASES, ...FULLSTACK_PHASES, ...INTERVIEW_AND_DEADLINES]
+  const allItems = [...DSA_PHASES, ...FULLSTACK_PHASES, ...AI_ENGINEER_PHASES, ...INTERVIEW_AND_DEADLINES]
     .flatMap((p) => p.items);
   const doneCount = allItems.filter((item) => checkedState[item.id]).length;
   const total = allItems.length;
@@ -423,7 +468,7 @@ function updateProgress() {
 
 function renderPinnedFocus() {
   const box = document.getElementById("pinned-focus");
-  const pool = [...DSA_PHASES, ...FULLSTACK_PHASES, ...INTERVIEW_AND_DEADLINES];
+  const pool = [...DSA_PHASES, ...FULLSTACK_PHASES, ...AI_ENGINEER_PHASES, ...INTERVIEW_AND_DEADLINES];
   if (unlockedPrivatePhases) pool.push(...unlockedPrivatePhases);
   if (unlockedBuilderData) {
     Object.values(unlockedBuilderData).forEach((arr) => pool.push(...arr));
@@ -597,6 +642,7 @@ function renderAll(query = "") {
   renderPinnedFocus();
   renderPhases("tab-dsa", DSA_PHASES, query);
   renderPhases("tab-fullstack", FULLSTACK_PHASES, query);
+  renderPhases("tab-ai", AI_ENGINEER_PHASES, query);
   renderPhases("tab-interview", INTERVIEW_AND_DEADLINES, query);
   if (unlockedPrivatePhases) {
     renderPhases("tab-private", unlockedPrivatePhases, query);
@@ -727,7 +773,7 @@ function applyTheme(theme) {
     b.classList.toggle("active", b.dataset.theme === theme);
   });
 }
-applyTheme(localStorage.getItem(THEME_KEY) || "focus-dark");
+applyTheme(localStorage.getItem(THEME_KEY) || "notion");
 document.querySelectorAll(".theme-dot").forEach((b) => {
   b.addEventListener("click", () => applyTheme(b.dataset.theme));
 });
