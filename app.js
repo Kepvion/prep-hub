@@ -451,8 +451,206 @@ function showToast(msg) {
   toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
 }
 
+const DAILY_ROUTINE_KEY = "priyanka_prep_daily_v1";
+
+const DAILY_ROUTINE_ITEMS = [
+  { id: "dr-1", title: "DSA + CP: Solve 2 LeetCode (C++) + 1 Codeforces problem", note: "Keep daily streak alive before anything else" },
+  { id: "dr-2", title: "OpenSSF / GitHub: Check PR reviews, comments & new issues (darnit, gittuf, wg-bear)", note: "Reply calmly & push fixes cleanly with DCO (-s)" },
+  { id: "dr-3", title: "X / Twitter (@Kepvion): Check trending + post & 5-10 smart replies", note: "No external links in main tweet; put links in reply" },
+  { id: "dr-4", title: "LinkedIn (P Jaiswal): Check notifications/applications & engage on 3-5 posts", note: "Track recruiter views & reply to comments" },
+  { id: "dr-5", title: "Instagram (@justwithpri): Check scheduled reels & reply to comments", note: "Keep scheduled queue stocked with captions + 5 tags" }
+];
+
+const DAILY_LEARNING_DAYS = [
+  {
+    id: "day-1",
+    day: 1,
+    title: "Day 1: C++ STL + Two Pointers + REST/Express Basics",
+    badge: "Unlocked",
+    items: [
+      { id: "d1-1", title: "DSA: Time/Space Complexity + C++ STL (vector, unordered_map, set, priority_queue)", note: "Master 10^8 ops/sec rule & lower_bound/upper_bound" },
+      { id: "d1-2", title: "Code: Solve 2 Two-Pointer / Array problems in C++", note: "e.g., Two Sum II, Container With Most Water" },
+      { id: "d1-3", title: "Backend: HTTP status codes (401 vs 403, 429) + Express REST middleware", note: "Understand req/res lifecycle & input validation" },
+      { id: "d1-4", title: "Build: Init project repo & clean README with architecture diagram", note: "Set up TypeScript + ESLint + .env.example" }
+    ]
+  },
+  {
+    id: "day-2",
+    day: 2,
+    title: "Day 2: Sliding Window + Binary Search + PostgreSQL & SQLi",
+    badge: "Gate: Day 1",
+    items: [
+      { id: "d2-1", title: "DSA: Sliding Window (fixed + variable) + Binary Search on Answer", note: "Master template for monotonic predicate checks" },
+      { id: "d2-2", title: "Code: Solve 2 Sliding Window + 1 Binary Search problem in C++", note: "e.g., Longest Substring Without Repeating Characters, Koko Eating Bananas" },
+      { id: "d2-3", title: "DB: PostgreSQL JOINs, B-Tree indexes, EXPLAIN ANALYZE & N+1 fix", note: "Always use parameterized queries ($1) to prevent SQLi" },
+      { id: "d2-4", title: "Build: Connect Postgres + Redis cache-aside (TTL + DEL on write)", note: "Measure before/after query latency" }
+    ]
+  },
+  {
+    id: "day-3",
+    day: 3,
+    title: "Day 3: Prefix Sum/Hashing + Stacks + Auth (JWT + bcrypt + RBAC)",
+    badge: "Gate: Day 2",
+    items: [
+      { id: "d3-1", title: "DSA: Prefix Sum + HashMap patterns + Monotonic Stack", note: "Subarray Sum Equals K, Next Greater Element" },
+      { id: "d3-2", title: "Code: Solve 2 Stack/HashMap problems in C++", note: "Valid Parentheses, Daily Temperatures" },
+      { id: "d3-3", title: "Auth: Short-lived JWT Access (15m) + DB/Redis Refresh Rotation + bcrypt", note: "Know why SHA-256 is unsafe for passwords" },
+      { id: "d3-4", title: "Build: Implement Auth + RBAC middleware + rate limiting", note: "Test 401 vs 403 responses" }
+    ]
+  },
+  {
+    id: "day-4",
+    day: 4,
+    title: "Day 4: Linked Lists + Recursion/Backtracking + BullMQ & SSE",
+    badge: "Gate: Day 3",
+    items: [
+      { id: "d4-1", title: "DSA: Fast/Slow pointers + Reverse Linked List + Backtracking tree", note: "Subsets, Permutations, Combination Sum" },
+      { id: "d4-2", title: "Code: Solve 2 Linked List / Backtracking problems in C++", note: "Cycle Detection, LRU Cache design" },
+      { id: "d4-3", title: "Async: BullMQ + Redis worker queues + Server-Sent Events (SSE)", note: "Stream live job progress to frontend without polling" },
+      { id: "d4-4", title: "Build: Wire async scan worker + SSE endpoint", note: "Verify reconnect & error handling" }
+    ]
+  },
+  {
+    id: "day-5",
+    day: 5,
+    title: "Day 5: Trees (DFS/BFS/BST) + Docker & Multi-Stage Builds",
+    badge: "Gate: Day 4",
+    items: [
+      { id: "d5-1", title: "DSA: Binary Tree DFS (pre/in/post), BFS level-order, LCA & BST", note: "Height, diameter, validate BST" },
+      { id: "d5-2", title: "Code: Solve 3 Tree problems in C++", note: "Level Order, LCA, Max Path Sum" },
+      { id: "d5-3", title: "DevOps: Dockerfile multi-stage builds + docker-compose (App + Postgres + Redis)", note: "Keep images slim and non-root" },
+      { id: "d5-4", title: "Build: Dockerize full stack locally with healthchecks", note: "Verify one-command startup" }
+    ]
+  },
+  {
+    id: "day-6",
+    day: 6,
+    title: "Day 6: Graphs Part 1 (BFS/DFS/Topo) + React/TS/Tailwind UI",
+    badge: "Gate: Day 5",
+    items: [
+      { id: "d6-1", title: "DSA: Graph representations + BFS/DFS + Cycle detection + Kahn's Topo Sort", note: "Course Schedule I & II, Number of Islands" },
+      { id: "d6-2", title: "Code: Solve 3 Graph traversal/Topo problems in C++", note: "Rotting Oranges, Course Schedule II" },
+      { id: "d6-3", title: "Frontend: React + TypeScript state patterns, useEffect pitfalls & Tailwind", note: "Avoid infinite re-render dependency bugs" },
+      { id: "d6-4", title: "Build: Build clean light/paper dashboard UI with hover previews", note: "Responsive + fast + accessible" }
+    ]
+  },
+  {
+    id: "day-7",
+    day: 7,
+    title: "Day 7: Graphs Part 2 (Dijkstra/DSU) + AppSec (IDOR, SSRF, Concurrency)",
+    badge: "Gate: Day 6",
+    items: [
+      { id: "d7-1", title: "DSA: Dijkstra (min-heap) + Disjoint Set Union (Path Compression + Rank)", note: "Network Delay Time, Redundant Connection" },
+      { id: "d7-2", title: "Code: Solve 2 Shortest Path / DSU problems in C++", note: "Cheapest Flights Within K Stops, Accounts Merge" },
+      { id: "d7-3", title: "AppSec: Prevent IDOR (ownership check), SSRF (IP blocklist/DNS check), double-booking (SELECT FOR UPDATE)", note: "Practice 2-min pitch on RelayGuard + OpenSSF PRs" }
+    ]
+  },
+  {
+    id: "day-8",
+    day: 8,
+    title: "Day 8: Dynamic Programming Part 1 (1D/2D) + Next.js App Router",
+    badge: "Gate: Day 7",
+    items: [
+      { id: "d8-1", title: "DSA: Memoization -> Tabulation -> Space Optimization (1D & Grid DP)", note: "Climbing Stairs, House Robber, Unique Paths" },
+      { id: "d8-2", title: "Code: Solve 3 1D/Grid DP problems in C++", note: "Coin Change, Minimum Path Sum" },
+      { id: "d8-3", title: "Next.js: App Router Server vs Client Components + SSR + Metadata", note: "Understand hydration & SEO/OG images" }
+    ]
+  },
+  {
+    id: "day-9",
+    day: 9,
+    title: "Day 9: Dynamic Programming Part 2 + AI SDK & Structured Outputs",
+    badge: "Gate: Day 8",
+    items: [
+      { id: "d9-1", title: "DSA: 0/1 Knapsack, LCS, Edit Distance & LIS (Binary Search O(N log N))", note: "Partition Equal Subset Sum, Longest Common Subsequence" },
+      { id: "d9-2", title: "Code: Solve 2 Subsequence/Knapsack DP problems in C++", note: "Target Sum, Longest Increasing Subsequence" },
+      { id: "d9-3", title: "AI Eng: LLM API structured JSON schema output + streaming + prompt-injection defense", note: "Summarize scan findings safely in plain English" }
+    ]
+  },
+  {
+    id: "day-10",
+    day: 10,
+    title: "Day 10: Heaps + Tries + RAG & Embeddings",
+    badge: "Gate: Day 9",
+    items: [
+      { id: "d10-1", title: "DSA: Top-K / Two-Heaps Median + Trie (Prefix Tree)", note: "Top K Frequent Elements, Implement Trie" },
+      { id: "d10-2", title: "Code: Solve 2 Heap/Trie problems in C++", note: "Merge K Sorted Lists, Word Search II" },
+      { id: "d10-3", title: "AI Eng: Chunking, embeddings, cosine similarity & citation-grounded RAG", note: "Compare pgvector vs managed File Search" }
+    ]
+  },
+  {
+    id: "day-11",
+    day: 11,
+    title: "Day 11: Greedy + Intervals + Bit Manipulation + Full-Stack Deploy",
+    badge: "Gate: Day 10",
+    items: [
+      { id: "d11-1", title: "DSA: Merge Intervals, Jump Game, Gas Station + XOR Bit tricks", note: "Single Number, Counting Bits" },
+      { id: "d11-2", title: "Code: Solve 2 Interval/Greedy + 1 Bit problem in C++", note: "Non-overlapping Intervals, Insert Interval" },
+      { id: "d11-3", title: "Ship: Deploy full-stack app + verify live URL, logs & latency metrics", note: "Record exact metrics (e.g. Redis cache speedup)" }
+    ]
+  },
+  {
+    id: "day-12",
+    day: 12,
+    title: "Day 12: CP Range Queries + Demo Videos & Security Polish",
+    badge: "Gate: Day 11",
+    items: [
+      { id: "d12-1", title: "CP: Segment Tree / Fenwick Tree basics + Codeforces 1200-1400 practice", note: "Range sum/min queries in O(log N)" },
+      { id: "d12-2", title: "Demo: Record 60s screen-recording videos for top projects", note: "Show problem -> live demo -> stack -> metric" },
+      { id: "d12-3", title: "README: Add hero banner + 1-command/live-demo instructions", note: "Make every repo clickable for X & LinkedIn" }
+    ]
+  },
+  {
+    id: "day-13",
+    day: 13,
+    title: "Day 13: Light/Paper Portfolio + GitHub Sponsors + Profile Sync",
+    badge: "Gate: Day 12",
+    items: [
+      { id: "d13-1", title: "Portfolio: Clean light/paper layout with project hover previews & case studies", note: "Feature Google/Flipkart disclosures + OpenSSF PRs + Live Apps" },
+      { id: "d13-2", title: "GitHub: Enable GitHub Sponsors + add .github/FUNDING.yml to repos", note: "Verify bio, pinned repos & READMEs" },
+      { id: "d13-3", title: "LinkedIn: Add Education, formal Projects & Skills sections", note: "Keep headline & Featured links crisp" }
+    ]
+  },
+  {
+    id: "day-14",
+    day: 14,
+    title: "Day 14: Mock Interview + Top 8 Backend Q&A + Launch Post",
+    badge: "Gate: Day 13",
+    items: [
+      { id: "d14-1", title: "DSA Timed Mock: Solve 1 Easy + 2 Mediums in 60 mins (C++)", note: "Think out loud & test edge cases" },
+      { id: "d14-2", title: "Backend Mock: Answer all Top 8 Backend Interview Q&As out loud", note: "401/403, JWT, EXPLAIN ANALYZE, bcrypt, double-booking, Redis, PM2, useEffect" },
+      { id: "d14-3", title: "Launch: Post demo video on X & LinkedIn (links in reply/comment) + apply to 5 target roles", note: "Share real metrics & lessons learned" }
+    ]
+  }
+];
+
+function getTodayKey() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function loadDailyRoutine() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(DAILY_ROUTINE_KEY) || "{}");
+    const today = getTodayKey();
+    if (raw.date !== today) {
+      return { date: today, checked: {}, streakDates: Array.isArray(raw.streakDates) ? raw.streakDates : [] };
+    }
+    return { date: today, checked: raw.checked || {}, streakDates: Array.isArray(raw.streakDates) ? raw.streakDates : [] };
+  } catch {
+    return { date: getTodayKey(), checked: {}, streakDates: [] };
+  }
+}
+
+function saveDailyRoutine(state) {
+  localStorage.setItem(DAILY_ROUTINE_KEY, JSON.stringify(state));
+}
+
 function updateProgress() {
-  const allItems = [...DSA_PHASES, ...FULLSTACK_PHASES, ...AI_ENGINEER_PHASES, ...INTERVIEW_AND_DEADLINES]
+  const allItems = [...DAILY_LEARNING_DAYS, ...DSA_PHASES, ...FULLSTACK_PHASES, ...AI_ENGINEER_PHASES, ...INTERVIEW_AND_DEADLINES]
     .flatMap((p) => p.items);
   const doneCount = allItems.filter((item) => checkedState[item.id]).length;
   const total = allItems.length;
@@ -468,7 +666,7 @@ function updateProgress() {
 
 function renderPinnedFocus() {
   const box = document.getElementById("pinned-focus");
-  const pool = [...DSA_PHASES, ...FULLSTACK_PHASES, ...AI_ENGINEER_PHASES, ...INTERVIEW_AND_DEADLINES];
+  const pool = [...DAILY_LEARNING_DAYS, ...DSA_PHASES, ...FULLSTACK_PHASES, ...AI_ENGINEER_PHASES, ...INTERVIEW_AND_DEADLINES];
   if (unlockedPrivatePhases) pool.push(...unlockedPrivatePhases);
   if (unlockedBuilderData) {
     Object.values(unlockedBuilderData).forEach((arr) => pool.push(...arr));
@@ -638,8 +836,162 @@ function renderPhases(containerId, phases, query = "") {
   });
 }
 
+function renderDailyPlan(query = "") {
+  const root = document.getElementById("tab-daily");
+  if (!root) return;
+  root.innerHTML = "";
+  const q = query.trim().toLowerCase();
+
+  // 1. Daily Routine Card (resets automatically every day)
+  const routineState = loadDailyRoutine();
+  const routineDone = DAILY_ROUTINE_ITEMS.filter((i) => routineState.checked[i.id]).length;
+  const routinePct = Math.round((routineDone / DAILY_ROUTINE_ITEMS.length) * 100);
+  const streakCount = routineState.streakDates.length;
+
+  const matchingRoutine = DAILY_ROUTINE_ITEMS.filter((item) => {
+    if (hideDone && routineState.checked[item.id]) return false;
+    if (!q) return true;
+    return item.title.toLowerCase().includes(q) || (item.note && item.note.toLowerCase().includes(q)) || "daily routine".includes(q);
+  });
+
+  if (matchingRoutine.length > 0) {
+    const rCard = document.createElement("article");
+    rCard.className = "phase-card daily-routine-card";
+    rCard.innerHTML = `
+      <div class="phase-head">
+        <h2 class="phase-title">Today's Daily Routine (${routineState.date})</h2>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="streak-pill">🔥 ${streakCount} day${streakCount === 1 ? "" : "s"} streak</span>
+          <span class="badge">${routineDone}/${DAILY_ROUTINE_ITEMS.length} · Resets Daily</span>
+        </div>
+      </div>
+      <div class="phase-mini-bar"><div class="phase-mini-fill" style="width:${routinePct}%"></div></div>
+      <p class="prereq">Do these every day — checkboxes automatically reset tomorrow.</p>
+    `;
+    const ul = document.createElement("ul");
+    ul.className = "item-list";
+    matchingRoutine.forEach((item) => {
+      const li = document.createElement("li");
+      li.className = `item${routineState.checked[item.id] ? " done" : ""}`;
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = Boolean(routineState.checked[item.id]);
+      cb.addEventListener("change", () => {
+        const cur = loadDailyRoutine();
+        cur.checked[item.id] = cb.checked;
+        const allDone = DAILY_ROUTINE_ITEMS.every((x) => cur.checked[x.id]);
+        if (allDone && !cur.streakDates.includes(cur.date)) {
+          cur.streakDates.push(cur.date);
+          showToast("🔥 All daily habits done! Streak +1!");
+        } else if (cb.checked) {
+          showToast("Daily habit checked ✅");
+        }
+        saveDailyRoutine(cur);
+        renderAll(document.getElementById("search-input").value);
+      });
+      const body = document.createElement("div");
+      body.className = "item-body";
+      body.innerHTML = `<div class="item-title">${item.title}</div>` + (item.note ? `<div class="item-note">${item.note}</div>` : "");
+      li.append(cb, body);
+      ul.appendChild(li);
+    });
+    rCard.appendChild(ul);
+    root.appendChild(rCard);
+  }
+
+  // 2. Sequential Gated Days (Day 1 -> Day 14)
+  DAILY_LEARNING_DAYS.forEach((dayObj, idx) => {
+    const prevDay = idx > 0 ? DAILY_LEARNING_DAYS[idx - 1] : null;
+    const prevDone = prevDay ? prevDay.items.filter((i) => checkedState[i.id]).length : 0;
+    const isUnlocked = !prevDay || prevDone === prevDay.items.length;
+
+    const doneInDay = dayObj.items.filter((i) => checkedState[i.id]).length;
+    const isCompleted = doneInDay === dayObj.items.length;
+    const dayPct = Math.round((doneInDay / dayObj.items.length) * 100);
+
+    const matchingItems = dayObj.items.filter((item) => {
+      if (hideDone && checkedState[item.id]) return false;
+      if (!q) return true;
+      return item.title.toLowerCase().includes(q) || (item.note && item.note.toLowerCase().includes(q)) || dayObj.title.toLowerCase().includes(q);
+    });
+    if (matchingItems.length === 0) return;
+
+    const card = document.createElement("article");
+    card.className = `phase-card day-card${isUnlocked ? "" : " locked"}${isCompleted ? " completed-day" : ""}`;
+
+    const statusBadge = isCompleted ? "✅ Completed" : isUnlocked ? "🔓 Unlocked" : `🔒 Locked`;
+    let html = `
+      <div class="phase-head">
+        <h2 class="phase-title">${dayObj.title}</h2>
+        <span class="badge">${doneInDay}/${dayObj.items.length} &middot; ${statusBadge}</span>
+      </div>
+      <div class="phase-mini-bar"><div class="phase-mini-fill" style="width:${dayPct}%"></div></div>
+    `;
+    if (!isUnlocked && prevDay) {
+      html += `<div class="day-lock-banner">🔒 Complete Day ${prevDay.day} (${prevDone}/${prevDay.items.length} done) to unlock Day ${dayObj.day}</div>`;
+    }
+    card.innerHTML = html;
+
+    const ul = document.createElement("ul");
+    ul.className = "item-list";
+    matchingItems.forEach((item) => {
+      const li = document.createElement("li");
+      li.className = `item${checkedState[item.id] ? " done" : ""}`;
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = Boolean(checkedState[item.id]);
+      cb.disabled = !isUnlocked;
+      cb.addEventListener("change", () => {
+        if (!isUnlocked) return;
+        checkedState[item.id] = cb.checked;
+        saveState(checkedState);
+        const nowComplete = dayObj.items.every((x) => checkedState[x.id]);
+        if (cb.checked && nowComplete && idx + 1 < DAILY_LEARNING_DAYS.length) {
+          showToast(`🎉 Day ${dayObj.day} complete! Day ${dayObj.day + 1} unlocked!`);
+        } else if (cb.checked) {
+          showToast("+10 XP! Keep going 🚀");
+        }
+        renderAll(document.getElementById("search-input").value);
+      });
+
+      const body = document.createElement("div");
+      body.className = "item-body";
+      body.innerHTML = `<div class="item-title">${item.title}</div>` + (item.note ? `<div class="item-note">${item.note}</div>` : "");
+
+      const isPinned = pinnedIds.includes(item.id);
+      const pinBtn = document.createElement("button");
+      pinBtn.type = "button";
+      pinBtn.className = `pin-btn${isPinned ? " pinned" : ""}`;
+      pinBtn.title = isPinned ? "Unpin from Focus" : "Pin to Right Now Focus (max 3)";
+      pinBtn.textContent = "🎯";
+      pinBtn.disabled = !isUnlocked;
+      pinBtn.addEventListener("click", () => {
+        if (pinnedIds.includes(item.id)) {
+          pinnedIds = pinnedIds.filter((x) => x !== item.id);
+        } else {
+          if (pinnedIds.length >= 3) {
+            showToast("Max 3 focus tasks! Unpin one first.");
+            return;
+          }
+          pinnedIds = [...pinnedIds, item.id];
+          showToast("Pinned to Right Now Focus 🎯");
+        }
+        localStorage.setItem(PINNED_KEY, JSON.stringify(pinnedIds));
+        renderAll(document.getElementById("search-input").value);
+      });
+
+      li.append(cb, body, pinBtn);
+      ul.appendChild(li);
+    });
+
+    card.appendChild(ul);
+    root.appendChild(card);
+  });
+}
+
 function renderAll(query = "") {
   renderPinnedFocus();
+  renderDailyPlan(query);
   renderPhases("tab-dsa", DSA_PHASES, query);
   renderPhases("tab-fullstack", FULLSTACK_PHASES, query);
   renderPhases("tab-ai", AI_ENGINEER_PHASES, query);
