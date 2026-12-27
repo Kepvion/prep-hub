@@ -261,6 +261,34 @@ long long l = 1LL * a / g * b; // LCM without overflow
 
 const FULLSTACK_PHASES = [
   {
+    id: "fs-py",
+    title: "Python Fast-Track (For C++ & JS/TS Devs · ~4 hrs)",
+    badge: "No Long Course Needed",
+    prereq: "You already know C++ & JS/TS — learn Python syntax + pytest + FastAPI by hand.",
+    conceptHtml: `
+      <p><b>C++ / JS &rarr; Python Quick Map:</b></p>
+      <ul>
+        <li><code>vector</code> &rarr; <code>list</code> (<code>[x*2 for x in nums if x > 0]</code>) · <code>unordered_map</code> &rarr; <code>dict</code> (<code>d.get(k, 0)</code>) · <code>unordered_set</code> &rarr; <code>set</code></li>
+        <li><code>f"hi {name}"</code> = JS template literal <code>\`hi \${name}\`</code> · <code>None</code> = <code>null</code> · <code>True/False</code> capitalized</li>
+      </ul>
+      <pre>from pathlib import Path
+import json
+
+def count_words(path: str) -&gt; dict[str, int]:
+    text = Path(path).read_text(encoding="utf-8")
+    counts: dict[str, int] = {}
+    for w in text.split():
+        counts[w] = counts.get(w, 0) + 1
+    return counts</pre>`,
+    items: [
+      { id: "py-1", title: "Core Syntax: list, dict, set, comprehensions, slicing, f-strings & with open()", note: "~1 hr — write 20 lines in Python without AI" },
+      { id: "py-2", title: "Functions, Type Hints (str | None), try/except, pathlib.Path & json", note: "~45 min — read & trace darnit PRs line-by-line" },
+      { id: "py-3", title: "Tooling & Tests: uv / venv + pytest (assert, tmp_path, @pytest.mark.parametrize)", note: "~45 min — write 3 unit tests by hand" },
+      { id: "py-4", title: "APIs: httpx / requests + FastAPI (@app.get, Pydantic BaseModel)", note: "~1 hr — build 1 GET + 1 POST endpoint" },
+      { id: "py-5", title: "Hands-On Ownership: Solve 5 Easy LeetCode problems in Python without AI + explain pilot.py", note: "Builds muscle memory for live interviews & LFX calls" }
+    ]
+  },
+  {
     id: "fs-w1",
     title: "Week 1: HTTP, CORS, Node.js, Express & Auth",
     badge: "Piyush Garg",
