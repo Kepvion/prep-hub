@@ -434,6 +434,45 @@ let unlockedPrivatePhases = null;
 let unlockedBuilderData = null;
 let activeBuilderTab = "deppulse";
 
+const ROADMAP_2027_PHASES = [
+  {
+    id: "rm-projects",
+    title: "Your 4 DIY Projects (Build Every Line Yourself)",
+    badge: "33 Build Days",
+    prereq: "3 full-stack/security projects live in the Project Builder Vault (🔒); AI Agent lives here + AI Engineer tab.",
+    items: [
+      { id: "rm-p1", title: "DepPulse (10 days) — Full-Stack Supply-Chain Security", note: "Express/TS → OSV + Scorecard → Postgres/Docker → Redis → BullMQ + SSE → AI summary → React UI → 60s demo" },
+      { id: "rm-p2", title: "SSRF-Lab (6 days) — AppSec & Bug Hunting Lab", note: "Vulnerable fetch → DNS IP-blocklist → redirect hop checks → React split-screen → bypass tests → 45s demo" },
+      { id: "rm-p3", title: "Portfolio (6 days) — Personal Developer Site", note: "Light/paper design → hero/proof strip → hover projects → OpenSSF case studies → deploy + OG + Sponsors" },
+      { id: "rm-p4", title: "AI Agent — Python + Ollama (11 days)", url: "./AI-AGENT-ROADMAP.md", note: "qwen3:4b local agent → Tool Calling → RAG from scratch → ChromaDB → FastMCP Server & Client" }
+    ]
+  },
+  {
+    id: "rm-jan",
+    title: "Jan 2027 — Immediate Deadlines & Travel-Safe Start",
+    badge: "High Priority",
+    items: [
+      { id: "rm-d1", title: "Jan 1–4: Keep 3 Core Streaks Alive (LC Daily + 1 GitHub Commit + 2027 Binder)", note: "Biweekly #199 on Sat Jan 2 at 8:00 PM IST · Train to college Jan 3–4" },
+      { id: "rm-d2", title: "Jan 5, 2027: Physical Registration + Submit Codess Cafe Mentorship Cohort", note: "⚠️ Hard deadline Jan 5! Check FFE Assessment email & OpenSSF darnit PRs (#1460, #1461, #1443)" },
+      { id: "rm-d3", title: "Jan 6–27: Watch CNCF LFX 2027 Term 1 Projects Drop", note: "Pick 1–2 orgs early & read maintainer review comments" },
+      { id: "rm-d4", title: "Jan 20, 2027: GHCI 2027 Day 1 (Bangalore, if attending)", note: "Optional conference pass" },
+      { id: "rm-d5", title: "Jan 21, 2027: CERN Summer Student Programme 2027 Deadline", note: "⚠️ Submit application cleanly before deadline!" }
+    ]
+  },
+  {
+    id: "rm-feb-may",
+    title: "Feb – May 2027 — Paid Open Source & Bug Hunting Launch",
+    badge: "Mentorships + AppSec",
+    items: [
+      { id: "rm-d6", title: "Feb 3–16, 2027: CNCF LFX Term 1 — Submit Applications", note: "Focus on clean contributions + focused proposals" },
+      { id: "rm-d7", title: "Early Feb 2027: Summer of Bitcoin + Outreachy May 2027 Initial App", note: "Outreachy window is only ~1 week!" },
+      { id: "rm-d8", title: "Feb 18 – Mar 14, 2027: GSoC 2027 Orgs Drop → Start Targeted PRs", note: "Submit final GSoC proposals Mar 15–30, 2027" },
+      { id: "rm-d9", title: "Feb–Mar (2–3 hrs/week): Start PortSwigger Bug Hunting Starter", note: "IDOR → SSRF (with SSRF-Lab) → XSS → Hacktivity → 1st VDP report" },
+      { id: "rm-d10", title: "Mar/Apr – ~May 10, 2027: C4GT DMP 2027 Projects & Application", note: "Review projects early & prepare proposal" }
+    ]
+  }
+];
+
 const INTERVIEW_AND_DEADLINES = [
   {
     id: "qa-top8",
@@ -501,7 +540,8 @@ const DAILY_ROUTINE_ITEMS = [
   { id: "dr-2", title: "OpenSSF / GitHub: Check PR reviews, comments & new issues (darnit, gittuf, wg-bear)", note: "Reply calmly & push fixes cleanly with DCO (-s)" },
   { id: "dr-3", title: "X / Twitter (@Kepvion): Check trending + post & 5-10 smart replies", note: "No external links in main tweet; put links in reply" },
   { id: "dr-4", title: "LinkedIn (P Jaiswal): Check notifications/applications & engage on 3-5 posts", note: "Track recruiter views & reply to comments" },
-  { id: "dr-5", title: "Instagram (@justwithpri): Check scheduled reels & reply to comments", note: "Keep scheduled queue stocked with captions + 5 tags" }
+  { id: "dr-5", title: "Instagram (@justwithpri): Check scheduled reels & reply to comments", note: "Keep scheduled queue stocked with captions + 5 tags" },
+  { id: "dr-6", title: "2027 Binder: Fill Sleep, Expenses, LC, Memories & today's To-Do ticks", note: "Takes 1 minute before sleeping" }
 ];
 
 const DAILY_LEARNING_DAYS = [
@@ -693,7 +733,7 @@ function saveDailyRoutine(state) {
 }
 
 function updateProgress() {
-  const allItems = [...DAILY_LEARNING_DAYS, ...DSA_PHASES, ...FULLSTACK_PHASES, ...AI_ENGINEER_PHASES, ...INTERVIEW_AND_DEADLINES]
+  const allItems = [...DAILY_LEARNING_DAYS, ...DSA_PHASES, ...FULLSTACK_PHASES, ...AI_ENGINEER_PHASES, ...ROADMAP_2027_PHASES, ...INTERVIEW_AND_DEADLINES]
     .flatMap((p) => p.items);
   const doneCount = allItems.filter((item) => checkedState[item.id]).length;
   const total = allItems.length;
@@ -709,7 +749,7 @@ function updateProgress() {
 
 function renderPinnedFocus() {
   const box = document.getElementById("pinned-focus");
-  const pool = [...DAILY_LEARNING_DAYS, ...DSA_PHASES, ...FULLSTACK_PHASES, ...AI_ENGINEER_PHASES, ...INTERVIEW_AND_DEADLINES];
+  const pool = [...DAILY_LEARNING_DAYS, ...DSA_PHASES, ...FULLSTACK_PHASES, ...AI_ENGINEER_PHASES, ...ROADMAP_2027_PHASES, ...INTERVIEW_AND_DEADLINES];
   if (unlockedPrivatePhases) pool.push(...unlockedPrivatePhases);
   if (unlockedBuilderData) {
     Object.values(unlockedBuilderData).forEach((arr) => pool.push(...arr));
@@ -1134,6 +1174,7 @@ function renderAll(query = "") {
   renderPhases("tab-dsa", DSA_PHASES, query);
   renderPhases("tab-fullstack", FULLSTACK_PHASES, query);
   renderPhases("tab-ai", AI_ENGINEER_PHASES, query);
+  renderPhases("tab-roadmap", ROADMAP_2027_PHASES, query);
   renderPhases("tab-interview", INTERVIEW_AND_DEADLINES, query);
   if (unlockedPrivatePhases) {
     renderPhases("tab-private", unlockedPrivatePhases, query);
