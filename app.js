@@ -359,6 +359,21 @@ app.post("/api/notes", requireAuth, (req, res) => {
       { id: "fs-19", title: "YC Extras: BullMQ Queues, S3 Presigned URLs, SSE AI Streaming, CI/CD", note: "Build into 1 deployed project" },
       { id: "fs-20", title: "Hussein Nasser — Backend Engineering (Deep Dive)", url: "https://www.youtube.com/playlist?list=PLQnljOFTspQUNnO4p00ua_C5mKTfldiYT", note: "Watch 1 video/day for interview depth" }
     ]
+  },
+  {
+    id: "fs-bughunt",
+    title: "Bonus Track: Bug Hunting Starter — PortSwigger (2–3 hrs/week)",
+    badge: "Free Labs → First VDP",
+    prereq: "Pair with Week 3 + SSRF-Lab! Don't chase live paid bounties yet — build valid methodology first.",
+    conceptHtml: `
+      <p><b>Hinglish:</b> Live Bugcrowd/HackerOne pe seedha mat koodna (duplicates &amp; 0 payout se burnout hoga). Pehle <b>PortSwigger</b> ke sirf <b>3 High-ROI topics</b> (IDOR, SSRF, XSS) karo, phir <b>Hacktivity</b> ke real reports padho aur ek quiet <b>VDP</b> pe pehla valid report file karo.</p>`,
+    items: [
+      { id: "bh-1", title: "Track 1: Access Control & IDOR (PortSwigger Labs)", url: "https://portswigger.net/web-security/access-control", note: "Horizontal/vertical privilege escalation & ownership checks" },
+      { id: "bh-2", title: "Track 2: SSRF — Server-Side Request Forgery (PortSwigger Labs)", url: "https://portswigger.net/web-security/ssrf", note: "Pairs directly with your 6-day SSRF-Lab project!" },
+      { id: "bh-3", title: "Track 3: XSS — Cross-Site Scripting (PortSwigger Labs)", url: "https://portswigger.net/web-security/cross-site-scripting", note: "Reflected, Stored & DOM XSS (pairs with DOMPurify in InsightDocs)" },
+      { id: "bh-4", title: "Read 10 Real Disclosed Reports (HackerOne Hacktivity)", url: "https://hackerone.com/hacktivity/overview", note: "Notice PoC structure, root cause & why triagers accepted it" },
+      { id: "bh-5", title: "Submit Your First Valid Report on a VDP (Non-Crowded)", url: "https://bugcrowd.com/engagements?category=vdp", note: "Build methodology + valid ratio before paid bounty programs" }
+    ]
   }
 ];
 
