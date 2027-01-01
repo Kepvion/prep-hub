@@ -627,3 +627,58 @@ details.item-learn pre {
 .day-card.completed-day {
   border-left: 4px solid #10b981;
 }
+
+/* Subtle UI micro-animations */
+@keyframes cardFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes checkPop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.day-card,
+.phase-card {
+  animation: cardFadeUp 0.22s ease-out both;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.day-card:not(.locked):hover,
+.phase-card:hover {
+  transform: translateY(-1px);
+}
+
+input[type="checkbox"]:checked {
+  animation: checkPop 0.2s ease-out;
+}
+
+.progress-fill,
+.bar-fill {
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .day-card,
+  .phase-card,
+  input[type="checkbox"]:checked,
+  .progress-fill,
+  .bar-fill {
+    animation: none;
+    transition: none;
+  }
+}
